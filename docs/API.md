@@ -15,6 +15,7 @@
 - [Contact](#contact)
 - [Analytics](#analytics)
 - [Settings](#settings)
+- [Ads](#ads)
 - [Integrations](#integrations)
 - [Uploads](#uploads)
 - [Rate limits](#rate-limits)
@@ -231,6 +232,19 @@ Prefix: `/settings` — singleton.
 | `GET` | `/` | 🛡️ | Full settings, including `publicAccessEnabled`. |
 | `POST` | `/` | 🛡️ | Create settings. |
 | `PUT` | `/` | 🛡️ | Update settings. |
+
+---
+
+## Ads
+
+Prefix: `/ads` — singleton Google AdSense config, edited in admin → Ads.
+
+| Method | Path | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/public` | 🌐 | `{ enabled: false }` while ads are off; otherwise `{ enabled, publisherId, placements: { <placement>: <slotId> } }` with only the placements that are on. |
+| `GET` | `/ads.txt` | 🌐 | `text/plain` ads.txt line for the publisher ID (404 until one is saved). The site's `/ads.txt` is rewritten here by the frontend's `vercel.json`. |
+| `GET` | `/` | 🛡️ | Full config: `enabled`, `publisherId`, `placements.{blogPost,blogList,project,home}.{enabled,slotId}`. |
+| `PUT` | `/` | 🛡️ | Replace the config (same shape). Publisher ID must be `ca-pub-` + 16 digits, slot IDs 10 digits; ads or a placement can't be turned on without them. |
 
 ---
 

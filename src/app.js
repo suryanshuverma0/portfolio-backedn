@@ -50,6 +50,7 @@ import blocklistRoutes from "./modules/blocklist/blocklist.routes.js";
 import systemRoutes from "./modules/system/system.routes.js";
 import searchRoutes from "./modules/search/search.routes.js";
 import securityRoutes from "./modules/security/security.routes.js";
+import adsRoutes from "./modules/ads/ads.routes.js";
 import { auditTrail } from "./modules/audit/audit.service.js";
 
 const app = express();
@@ -198,6 +199,7 @@ app.use("/api/v1/blocklist", blocklistRoutes);
 app.use("/api/v1/system", systemRoutes);
 app.use("/api/v1/search", searchRoutes);
 app.use("/api/v1/security", securityRoutes);
+app.use("/api/v1/ads", adsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
