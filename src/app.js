@@ -3,7 +3,6 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
-// import mongoSanitize from "express-mongo-sanitize";
 import hpp from "hpp";
 import pinoHttp from "pino-http";
 import swaggerUi from "swagger-ui-express";
@@ -51,18 +50,26 @@ import systemRoutes from "./modules/system/system.routes.js";
 import searchRoutes from "./modules/search/search.routes.js";
 import securityRoutes from "./modules/security/security.routes.js";
 import adsRoutes from "./modules/ads/ads.routes.js";
+import sanitizeMongo from "./middleware/sanitizeMongo.middleware.js";
 import { auditTrail } from "./modules/audit/audit.service.js";
+
+// The site's own origins are always allowed; the Vite dev server only
+// outside production, so a developer's localhost can never call the live
+// API with credentials.
+const ALLOWED_ORIGINS = [
+  "https://suryanshuverma.com.np",
+  "https://www.suryanshuverma.com.np",
+];
+if (process.env.NODE_ENV !== "production") {
+  ALLOWED_ORIGINS.push("http://localhost:5173");
+}
 
 const app = express();
 app.set("trust proxy", 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://suryanshuverma.com.np",
-      "https://www.suryanshuverma.com.np",
-    ],
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   }),
 );
@@ -108,7 +115,7 @@ app.use(cookieParser());
   accident and pass; the literal "null" origin (sandboxed frames,
   file://) does not.
 */
-const TRUSTED_ORIGINS = new Set(["http://localhost:5173", "https://suryanshuverma.com.np", "https://www.suryanshuverma.com.np"]);
+const TRUSTED_ORIGINS = new Set(ALLOWED_ORIGINS);
 app.use((req, res, next) => {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
   const origin = req.get("origin");
@@ -125,7 +132,7 @@ app.use((req, res, next) => {
   if (TRUSTED_ORIGINS.has(origin)) return next();
   return res.status(403).json({ success: false, message: "Cross-site request blocked" });
 });
-// app.use(mongoSanitize());
+app.use(sanitizeMongo);
 app.use(hpp());
 app.use(pinoHttp({ logger }));
 
