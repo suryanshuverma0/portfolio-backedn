@@ -108,7 +108,7 @@ const verify = (token) => {
 const cookieOptions = (maxAge) => ({
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "none",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   path: "/api/v1",
   maxAge,
 });

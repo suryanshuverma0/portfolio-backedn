@@ -36,7 +36,7 @@ export const registerController = async (req, res, next) => {
 
         secure: process.env.NODE_ENV === "production",
 
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 
         maxAge: 15 * 60 * 1000,
       })
@@ -45,7 +45,7 @@ export const registerController = async (req, res, next) => {
 
         secure: process.env.NODE_ENV === "production",
 
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 
         maxAge: 7 * 24 * 60 * 60 * 1000,
       })
@@ -93,7 +93,7 @@ export const loginController = async (req, res, next) => {
 
         secure: process.env.NODE_ENV === "production",
 
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 
         maxAge: 15 * 60 * 1000,
       })
@@ -102,7 +102,7 @@ export const loginController = async (req, res, next) => {
 
         secure: process.env.NODE_ENV === "production",
 
-        sameSite: "none",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 
         maxAge: 7 * 24 * 60 * 60 * 1000,
       })
