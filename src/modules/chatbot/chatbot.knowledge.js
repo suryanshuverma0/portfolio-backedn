@@ -8,6 +8,7 @@ import Skill from "../skills/skills.model.js";
 import Service from "../services/service.model.js";
 import Certificate from "../certificates/certificate.model.js";
 import Settings from "../settings/settings.model.js";
+import { Research } from "../research/research.routes.js";
 
 /*
   Builds the text the chatbot answers from: the visible portfolio content in
@@ -46,6 +47,33 @@ const sectionBuilders = {
       `About: ${clean(p.description, 4000)}`,
     ]
       .filter(Boolean)
+      .join("\n");
+  },
+
+  research: async () => {
+    const items = await Research.find(visible).sort(byOrder).lean();
+    return items
+      .map((r) => {
+        const authors = (r.authors || []).map((a) => (a.self ? `${clean(a.name, 80)} (me)` : clean(a.name, 80))).filter(Boolean);
+        const results = (r.highlights || [])
+          .map((h) => `${clean(h.environment, 80)}: ${(h.results || []).map((x) => `${clean(x.label, 200)} ${clean(x.value, 60)}`).join("; ")}`)
+          .filter(Boolean);
+        return [
+          `- "${clean(r.title, 300)}"${r.venue ? ` — ${clean(r.venue, 120)}` : ""}${r.status ? ` (${clean(r.status, 80)})` : ""}`,
+          r.schedule ? `  Schedule: ${clean(r.schedule, 120)}` : "",
+          authors.length ? `  Authors: ${authors.join(", ")}` : "",
+          r.summary ? `  Summary: ${clean(r.summary, 3000)}` : "",
+          ...results.map((line) => `  Results — ${line}`),
+          r.contributions?.length ? `  Contributions: ${r.contributions.map((c) => clean(c, 300)).join(" | ")}` : "",
+          r.limitations?.length ? `  Limitations: ${r.limitations.map((c) => clean(c, 300)).join(" | ")}` : "",
+          r.technologies?.length ? `  Technologies: ${list(r.technologies)}` : "",
+          r.paperUrl ? `  Paper: ${clean(r.paperUrl, 300)}` : "",
+          r.doiUrl ? `  DOI: ${clean(r.doiUrl, 300)}` : "",
+          r.githubUrl ? `  Code: ${clean(r.githubUrl, 300)}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      })
       .join("\n");
   },
 
@@ -145,6 +173,7 @@ const sectionBuilders = {
 
 const TITLES = {
   profile: "PROFILE",
+  research: "RESEARCH & PUBLICATIONS",
   experience: "WORK EXPERIENCE",
   education: "EDUCATION",
   projects: "PROJECTS",
