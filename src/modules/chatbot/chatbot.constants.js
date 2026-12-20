@@ -6,7 +6,8 @@ export const PROVIDERS = ["gemini", "openai", "anthropic"];
 // them; prices are USD per 1 million tokens and are only used to work out
 // spend against the budget, so they should match the provider's pricing page.
 export const PROVIDER_DEFAULTS = {
-  gemini: { model: "gemini-3.8-flash", inputPrice: 0.375, outputPrice: 1.875 },
+  // Flash-Lite: 500 free requests/day vs 20 for Flash; plenty for a portfolio.
+  gemini: { model: "gemini-3.5-flash-lite", inputPrice: 0.3, outputPrice: 2.5 },
   openai: { model: "gpt-5-mini", inputPrice: 0.25, outputPrice: 2 },
   anthropic: { model: "claude-haiku-5-5", inputPrice: 0.1, outputPrice: 0.5 },
 };
@@ -14,6 +15,7 @@ export const PROVIDER_DEFAULTS = {
 // Portfolio sections the bot's knowledge can be built from.
 export const KNOWLEDGE_SECTIONS = [
   "profile",
+  "research",
   "experience",
   "education",
   "projects",

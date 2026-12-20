@@ -1,3 +1,4 @@
+import { PERSONAS } from "./chatbot.prompt.js";
 import mongoose from "mongoose";
 
 import { PROVIDERS, PROVIDER_DEFAULTS, KNOWLEDGE_SECTIONS } from "./chatbot.constants.js";
@@ -61,6 +62,9 @@ const chatbotSchema = new mongoose.Schema(
     limits: { type: limitsSchema, default: () => ({}) },
 
     botName: { type: String, trim: true, maxlength: 60, default: "Portfolio assistant" },
+    // "owner": answers in the first person as the portfolio owner.
+    // "assistant": a named assistant that talks about the owner.
+    persona: { type: String, enum: PERSONAS, default: "owner" },
     greeting: {
       type: String,
       trim: true,

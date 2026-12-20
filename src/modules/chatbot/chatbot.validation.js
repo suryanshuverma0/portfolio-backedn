@@ -1,3 +1,4 @@
+import { PERSONAS } from "./chatbot.prompt.js";
 import { z } from "zod";
 
 import { PROVIDERS, KNOWLEDGE_SECTIONS, LIMITS } from "./chatbot.constants.js";
@@ -35,11 +36,14 @@ export const chatbotConfigSchema = z
     lowReasoning: z.boolean(),
     limits,
     botName: z.string().trim().min(1).max(60),
+    // Optional so an admin page from before this setting still saves.
+    persona: z.enum(PERSONAS).optional(),
     greeting: z.string().trim().max(300),
     suggestedQuestions: z.array(z.string().trim().min(1).max(120)).max(6),
     instructions: z.string().trim().max(LIMITS.instructionsChars),
     customKnowledge: z.string().trim().max(LIMITS.customKnowledgeChars),
-    sections: z.object(Object.fromEntries(KNOWLEDGE_SECTIONS.map((key) => [key, z.boolean()]))).strict(),
+    // Each key optional: an admin page from before a section existed still saves.
+    sections: z.object(Object.fromEntries(KNOWLEDGE_SECTIONS.map((key) => [key, z.boolean().optional()]))).strict(),
     pausedMessage: z.string().trim().min(1).max(300),
     position: z.enum(["right", "left"]),
     saveConversations: z.boolean(),

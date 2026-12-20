@@ -265,6 +265,8 @@ Prefix: `/chatbot`. A singleton config edited in admin → AI Chatbot. Answers c
 | `GET` | `/knowledge` | 🛡️ | The full system prompt the model receives, its size and an estimated cost per message. |
 | `GET` / `DELETE` | `/conversations`, `/conversations/:id` | 🛡️ | Saved chats (paged). They expire automatically after `retentionDays` (MongoDB TTL index). |
 
+Knowledge sections: profile, research, experience, education, projects, skills, services, certificates and contact (never the phone number), each switchable in admin. The system prompt lives in `chatbot.prompt.js`. `persona` picks the voice: `owner` (default) answers in the first person as the portfolio owner, taking the name from the profile, and admits it is an AI assistant if asked; `assistant` is a named assistant that refers to the owner by first name.
+
 Spend is computed from the token counts each provider returns and the per-million-token prices set in admin, and stored per UTC day in `ChatbotUsage`. Budget alerts (the threshold %, auto-pause at 100%, the daily cap, provider failures) go to the bell and email, each at most once per period.
 
 ---
