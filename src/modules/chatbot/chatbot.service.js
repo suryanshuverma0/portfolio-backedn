@@ -64,6 +64,7 @@ export const adminView = (config) => ({
   suggestedQuestions: config.suggestedQuestions,
   instructions: config.instructions,
   customKnowledge: config.customKnowledge,
+  notes: (config.notes || []).map(({ title, body, enabled }) => ({ title, body, enabled })),
   sections: config.sections,
   pausedMessage: config.pausedMessage,
   position: config.position,

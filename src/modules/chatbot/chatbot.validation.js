@@ -42,6 +42,22 @@ export const chatbotConfigSchema = z
     suggestedQuestions: z.array(z.string().trim().min(1).max(120)).max(6),
     instructions: z.string().trim().max(LIMITS.instructionsChars),
     customKnowledge: z.string().trim().max(LIMITS.customKnowledgeChars),
+    // Optional so an admin page from before notes existed still saves.
+    notes: z
+      .array(
+        z
+          .object({
+            title: z.string().trim().min(1, "Every note needs a title").max(LIMITS.noteTitleChars),
+            body: z.string().trim().max(LIMITS.noteBodyChars),
+            enabled: z.boolean(),
+          })
+          .strict(),
+      )
+      .max(LIMITS.notesMax)
+      .refine((notes) => notes.reduce((sum, n) => sum + n.body.length, 0) <= LIMITS.notesTotalChars, {
+        message: `Personal notes can total at most ${LIMITS.notesTotalChars.toLocaleString("en-US")} characters`,
+      })
+      .optional(),
     // Each key optional: an admin page from before a section existed still saves.
     sections: z.object(Object.fromEntries(KNOWLEDGE_SECTIONS.map((key) => [key, z.boolean().optional()]))).strict(),
     pausedMessage: z.string().trim().min(1).max(300),

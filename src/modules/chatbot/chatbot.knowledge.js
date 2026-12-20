@@ -193,6 +193,10 @@ export const buildKnowledge = async (config, { fresh = false } = {}) => {
   const parts = await Promise.all(enabled.map(async (key) => [key, await sectionBuilders[key]()]));
 
   const blocks = parts.filter(([, text]) => text).map(([key, text]) => `## ${TITLES[key]}\n${text}`);
+  const notes = (config.notes || []).filter((n) => n.enabled !== false && n.body?.trim());
+  if (notes.length) {
+    blocks.push(`## PERSONAL NOTES FROM THE OWNER\n${notes.map((n) => `### ${n.title.trim()}\n${n.body.trim()}`).join("\n\n")}`);
+  }
   if (config.customKnowledge) blocks.push(`## ADDITIONAL NOTES FROM THE OWNER\n${config.customKnowledge}`);
 
   const knowledge = blocks.join("\n\n");
