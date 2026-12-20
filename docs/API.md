@@ -16,6 +16,7 @@
 - [Analytics](#analytics)
 - [Settings](#settings)
 - [Ads](#ads)
+- [AI Chatbot](#ai-chatbot)
 - [Integrations](#integrations)
 - [Uploads](#uploads)
 - [Rate limits](#rate-limits)
@@ -245,6 +246,26 @@ Prefix: `/ads` — singleton Google AdSense config, edited in admin → Ads.
 | `GET` | `/ads.txt` | 🌐 | `text/plain` ads.txt line for the publisher ID (404 until one is saved). The site's `/ads.txt` is rewritten here by the frontend's `vercel.json`. |
 | `GET` | `/` | 🛡️ | Full config: `enabled`, `publisherId`, `placements.{blogPost,blogList,project,home}.{enabled,slotId}`. |
 | `PUT` | `/` | 🛡️ | Replace the config (same shape). Publisher ID must be `ca-pub-` + 16 digits, slot IDs 10 digits; ads or a placement can't be turned on without them. |
+
+---
+
+## AI Chatbot
+
+Prefix: `/chatbot`. A singleton config edited in admin → AI Chatbot. Answers come from Gemini, OpenAI or Claude (the admin picks a main provider and an optional fallback). The knowledge is built from the visible portfolio content plus the admin's custom notes. API keys are AES-256-GCM encrypted (`utils/secretBox.js`) and never returned.
+
+| Method | Path | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/public` | 🌐 | `{ enabled: false }` when off or no key is saved; otherwise widget settings plus `paused` (true while a budget or limit has stopped it). |
+| `POST` | `/chat` | 🌐 | `{ conversationId, visitorId?, page?, message, history[] }` → `{ reply, paused, failed? }`. Enforces the admin's per-IP minute/day limits (429), message length (400), daily message cap and daily/monthly USD budgets (`paused: true` with the paused message). |
+| `GET` | `/` | 🛡️ | Full config; each provider shows `hasKey` and `keyHint` (last 4 characters) only. |
+| `PUT` | `/` | 🛡️ | Replace the config (everything except keys). |
+| `PUT` / `DELETE` | `/keys/:provider` | 🛡️ | Save `{ apiKey }` or remove the key for `gemini`, `openai` or `anthropic`. |
+| `POST` | `/test` | 🛡️ | `{ provider }`: sends a one-line test prompt and returns the reply, tokens, cost and latency, or the provider's error. |
+| `GET` | `/usage?days=30` | 🛡️ | Status (active / paused + reason), today and month totals, limits, daily series, last provider error. |
+| `GET` | `/knowledge` | 🛡️ | The full system prompt the model receives, its size and an estimated cost per message. |
+| `GET` / `DELETE` | `/conversations`, `/conversations/:id` | 🛡️ | Saved chats (paged). They expire automatically after `retentionDays` (MongoDB TTL index). |
+
+Spend is computed from the token counts each provider returns and the per-million-token prices set in admin, and stored per UTC day in `ChatbotUsage`. Budget alerts (the threshold %, auto-pause at 100%, the daily cap, provider failures) go to the bell and email, each at most once per period.
 
 ---
 

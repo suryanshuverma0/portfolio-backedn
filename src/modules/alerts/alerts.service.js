@@ -352,6 +352,23 @@ export const notifyBackupFailed = (message) =>
     },
   );
 
+// AI chatbot: budget warnings, auto-pause, provider failures — bell + email.
+export const notifyChatbot = ({ title, body }) =>
+  createAlert(
+    { type: "chatbot", title: title.slice(0, 200), body: (body || "").slice(0, 900), link: "/dashboard/chatbot" },
+    {
+      email: {
+        subject: `🤖 ${title}`,
+        html: emailLayout({
+          heading: title,
+          intro: body || "",
+          buttonLabel: "Open chatbot settings",
+          buttonUrl: `${frontendUrl()}/dashboard/chatbot`,
+        }),
+      },
+    },
+  );
+
 export const sendTestAlert = () =>
   createAlert(
     { type: "test", title: "Test alert — notifications are working", body: "This is what a visitor alert looks like in the admin panel.", link: "/dashboard/automations" },
