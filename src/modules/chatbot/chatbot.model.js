@@ -1,7 +1,7 @@
 import { PERSONAS } from "./chatbot.prompt.js";
 import mongoose from "mongoose";
 
-import { PROVIDERS, PROVIDER_DEFAULTS, KNOWLEDGE_SECTIONS } from "./chatbot.constants.js";
+import { PROVIDERS, PROVIDER_DEFAULTS, KNOWLEDGE_SECTIONS, LIMITS } from "./chatbot.constants.js";
 
 /* ---------- config: single shared document, like Ads and Settings ---------- */
 
@@ -77,6 +77,21 @@ const chatbotSchema = new mongoose.Schema(
     },
     instructions: { type: String, trim: true, maxlength: 3000, default: "" },
     customKnowledge: { type: String, trim: true, maxlength: 20000, default: "" },
+    // Personal notes, one topic each ("What I'm looking for", "How I work"…).
+    // A note with an empty body is kept as a reminder but not sent to the AI.
+    notes: {
+      type: [
+        new mongoose.Schema(
+          {
+            title: { type: String, trim: true, maxlength: LIMITS.noteTitleChars, required: true },
+            body: { type: String, trim: true, maxlength: LIMITS.noteBodyChars, default: "" },
+            enabled: { type: Boolean, default: true },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     sections: { type: sectionsSchema, default: () => ({}) },
     // Shown instead of an answer when the bot is paused by a limit.
     pausedMessage: {

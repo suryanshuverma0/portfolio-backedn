@@ -27,6 +27,11 @@ export const KNOWLEDGE_SECTIONS = [
 
 export const LIMITS = {
   customKnowledgeChars: 20000,
+  // Personal notes: a list the admin builds up over time.
+  notesMax: 40,
+  noteTitleChars: 120,
+  noteBodyChars: 3000,
+  notesTotalChars: 20000,
   instructionsChars: 3000,
   historyMessageChars: 4000,
   maxHistoryMessages: 20,
