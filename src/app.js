@@ -50,6 +50,7 @@ import systemRoutes from "./modules/system/system.routes.js";
 import searchRoutes from "./modules/search/search.routes.js";
 import securityRoutes from "./modules/security/security.routes.js";
 import adsRoutes from "./modules/ads/ads.routes.js";
+import chatbotRoutes from "./modules/chatbot/chatbot.routes.js";
 import sanitizeMongo from "./middleware/sanitizeMongo.middleware.js";
 import { auditTrail } from "./modules/audit/audit.service.js";
 
@@ -102,6 +103,8 @@ app.use("/api/v1/vault", express.json({ limit: "1mb" }));
 app.use("/api/v1/boards", express.json({ limit: "8mb" }));
 // Restoring a notes backup uploads the whole JSON file.
 app.use("/api/v1/backups/restore", express.json({ limit: "50mb" }));
+// Chat requests carry the recent conversation; settings carry custom notes.
+app.use("/api/v1/chatbot", express.json({ limit: "64kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 app.use(cookieParser());
@@ -207,6 +210,7 @@ app.use("/api/v1/system", systemRoutes);
 app.use("/api/v1/search", searchRoutes);
 app.use("/api/v1/security", securityRoutes);
 app.use("/api/v1/ads", adsRoutes);
+app.use("/api/v1/chatbot", chatbotRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
