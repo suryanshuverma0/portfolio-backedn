@@ -204,7 +204,7 @@ const checkId = (id) => {
 router.get(
   "/public",
   handle(async (req, res) => {
-    res.set("Cache-Control", "public, max-age=60");
+    res.set("Cache-Control", "no-store");
     return Product.find({ isVisible: true }).sort({ order: 1, createdAt: -1 }).lean();
   }),
 );
